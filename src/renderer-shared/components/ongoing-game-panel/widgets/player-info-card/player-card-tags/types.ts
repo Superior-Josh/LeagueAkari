@@ -5,6 +5,7 @@ import type {
 } from '@renderer-shared/providers/ongoing-game/types'
 import type { AggregatedAnalysis } from '@shared/data-adapter/analysis/player'
 import type { LcuOrSgpGameSummary } from '@shared/data-adapter/wrapper'
+import type { MlolPlayerProfileSnapshot } from '@shared/shards/mlol'
 import type { OngoingGamePanelPlayerCardTagSettings } from '@shared/shards/ongoing-game/settings'
 import type { SavedInfo } from '@shared/shards/saved-player'
 import type { SummonerInfo } from '@shared/types/league-client/summoner'
@@ -23,6 +24,8 @@ export interface PlayerCardTagContext {
   positionAssignment?: OngoingGamePanelPositionAssignment
   spells?: OngoingGamePanelSummonerSpellSelection
   cachedGames: Record<number, LcuOrSgpGameSummary>
+  mlolProfile: MlolPlayerProfileSnapshot | null
+  mlolTagEnabled: boolean
   isStandaloneOngoingGameWindow: boolean
   locale: string
   t: TFunction

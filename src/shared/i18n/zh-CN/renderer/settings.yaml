@@ -277,6 +277,52 @@ settings:
           label: Akari Score
         showAverageKillDamageEfficiencyTag:
           label: 场均击杀伤害效率
+  mlol:
+    title: 掌盟
+    account:
+      title: 掌盟账号
+      status:
+        label: 登录状态
+        loggedIn: 已登录
+        loggedOut: 未登录
+        loggedInDescription: '当前掌盟用户 ID：{{userId}}。登录态仅保存在本机，不会同步到其他设备。'
+        loggedOutDescription: 使用下方任一方式登录掌盟账号后，即可查询对局玩家的性别与 IP 属地。
+      logout: 退出登录
+      loggedOut: 已退出掌盟账号
+    qqLogin:
+      title: QQ 授权登录
+      open:
+        label: 打开 QQ 授权页
+        description: 在系统浏览器中打开 QQ 授权页面，使用手机 QQ 扫码确认授权。
+        button: 打开授权页
+        opened: 已打开 QQ 授权页，请完成扫码授权
+      callback:
+        label: 粘贴回调链接
+        description: 授权完成后浏览器会跳转到 auth://tauth.qq.com/#access_token=... 的地址（可能提示“无法打开页面”），把地址栏里的完整链接粘贴到这里。
+        placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
+        button: 完成登录
+        completed: 掌盟账号登录成功
+    cookieLogin:
+      title: 使用 Cookie 登录（备选）
+      cookie:
+        label: 掌盟 Cookie
+        description: 从掌盟 App 抓包得到的 Cookie 字符串（需包含 userId 等字段）。适用于 QQ 授权不便时。
+        placeholder: 'clientType=9; uin=o123456; appid=100543809; acctype=qc; openid=...; access_token=...; userId=...; accountType=5; tid=...;'
+        button: 保存 Cookie
+        saved: Cookie 保存成功，掌盟账号已登录
+    display:
+      title: 玩家卡片显示
+      showPlayerCardTag:
+        label: 显示性别 / IP 属地标签
+        description: 在对局页面的玩家卡片上显示掌盟性别与 IP 属地
+      autoLookup:
+        label: 自动查询
+        description: 进入选人或对局后，自动查询当前 10 名玩家的掌盟资料
+      reload:
+        label: 重新查询
+        description: 清除缓存并重新查询当前对局玩家的掌盟资料
+        button: 重新查询
+        reloaded: 已重新查询当前对局玩家
   multiWindow:
     title: 窗口管理
     secondaryWindow:

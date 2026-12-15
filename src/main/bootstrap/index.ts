@@ -23,6 +23,7 @@ import { LeagueClientMain } from '@main/shards/league-client'
 import { LeagueClientUxMain } from '@main/shards/league-client-ux'
 import { LoggerFactoryMain } from '@main/shards/logger-factory'
 import { MainWindowUiMain } from '@main/shards/main-window-ui'
+import { MlolMain } from '@main/shards/mlol'
 import { MobxUtilsMain } from '@main/shards/mobx-utils'
 import { NetworkMain } from '@main/shards/network'
 import { OngoingGameMain } from '@main/shards/ongoing-game'
@@ -343,6 +344,7 @@ export function bootstrap() {
     manager.use(AutoSelectMain)
     manager.use(ChampionDataMain)
     manager.use(InGameSendMain)
+    manager.use(MlolMain)
     manager.use(OngoingGameMain)
     manager.use(RespawnTimerMain)
     manager.use(SavedPlayerMain)

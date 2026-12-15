@@ -46,6 +46,15 @@
         </template>
         <OngoingGameSettings />
       </NTabPane>
+      <NTabPane name="mlol">
+        <template #tab>
+          <div class="tab-icon-title">
+            <NIcon class="icon"><Person24FilledIcon /> </NIcon>
+            <span>{{ t('settings.mlol.title') }}</span>
+          </div>
+        </template>
+        <MlolSettings />
+      </NTabPane>
       <NTabPane name="multi-window">
         <template #tab>
           <div class="tab-icon-title">
@@ -102,6 +111,7 @@ import { ToolFilled as ToolFilledIcon } from '@vicons/antd'
 import { Debug as DebugIcon, Layers as LayersIcon } from '@vicons/carbon'
 import {
   Games24Filled as Games24FilledIcon,
+  Person24Filled as Person24FilledIcon,
   Settings16Filled as Settings16FilledIcon,
   Storage24Filled as Storage24FilledIcon,
   WindowMultiple20Regular as WindowMultiple20RegularIcon
@@ -116,6 +126,7 @@ import AppSettings from './AppSettings.vue'
 import DebugSettings from './DebugSettings.vue'
 import MatchHistorySettings from './MatchHistorySettings.vue'
 import MiscSettings from './MiscSettings.vue'
+import MlolSettings from './MlolSettings.vue'
 import MultiWindowSettings from './MultiWindowSettings.vue'
 import OngoingGameSettings from './OngoingGameSettings.vue'
 import { SETTINGS_MODAL_NAVIGATION_STEP_KEY, type SettingsTabName } from './navigation'

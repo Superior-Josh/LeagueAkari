@@ -6,6 +6,7 @@ import { FeatureGatingRenderer } from '@renderer-shared/shards/feature-gating'
 import { AkariIpcRenderer } from '@renderer-shared/shards/ipc'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
+import { MlolRenderer } from '@renderer-shared/shards/mlol'
 import { OngoingGameRenderer } from '@renderer-shared/shards/ongoing-game'
 import { PiniaMobxUtilsRenderer } from '@renderer-shared/shards/pinia-mobx-utils'
 import { SettingUtilsRenderer } from '@renderer-shared/shards/setting-utils'
@@ -22,6 +23,7 @@ manager.use(AppCommonRenderer)
 manager.use(FeatureGatingRenderer)
 manager.use(LeagueClientRenderer)
 manager.use(LoggerRenderer)
+manager.use(MlolRenderer)
 manager.use(OngoingGameRenderer)
 manager.use(PiniaMobxUtilsRenderer)
 manager.use(SettingUtilsRenderer)

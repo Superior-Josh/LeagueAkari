@@ -279,6 +279,52 @@ settings:
           label: Akari Score
         showAverageKillDamageEfficiencyTag:
           label: Average Kill Damage Efficiency
+  mlol:
+    title: Companion App
+    account:
+      title: Companion App Account
+      status:
+        label: Login Status
+        loggedIn: Logged In
+        loggedOut: Logged Out
+        loggedInDescription: 'Current companion app user ID: {{userId}}. The session is stored locally on this device only.'
+        loggedOutDescription: Log in with either method below to look up players' gender and IP location for the current match.
+      logout: Log Out
+      loggedOut: Logged out of the companion app account
+    qqLogin:
+      title: QQ Authorization Login
+      open:
+        label: Open QQ Authorization Page
+        description: Opens the QQ authorization page in your browser. Scan the QR code with mobile QQ to confirm.
+        button: Open Authorization Page
+        opened: QQ authorization page opened. Please complete the scan.
+      callback:
+        label: Paste Callback URL
+        description: After authorization, the browser redirects to an auth://tauth.qq.com/#access_token=... address (it may say the page cannot be opened). Paste the full URL here.
+        placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
+        button: Complete Login
+        completed: Companion app account logged in
+    cookieLogin:
+      title: Cookie Login (Fallback)
+      cookie:
+        label: Companion App Cookie
+        description: A Cookie string captured from the companion app (must include fields such as userId). Use this when QQ authorization is inconvenient.
+        placeholder: 'clientType=9; uin=o123456; appid=100543809; acctype=qc; openid=...; access_token=...; userId=...; accountType=5; tid=...;'
+        button: Save Cookie
+        saved: Cookie saved. Companion app account logged in.
+    display:
+      title: Player Card Display
+      showPlayerCardTag:
+        label: Show Gender / IP Location Tag
+        description: Show the companion app gender and IP location on player cards in the ongoing game panel
+      autoLookup:
+        label: Automatic Lookup
+        description: Automatically look up the companion app profiles of the 10 players when entering champion select or a game
+      reload:
+        label: Reload
+        description: Clear the cache and look up the companion app profiles of the current players again
+        button: Reload
+        reloaded: Reloaded the profiles of the current players
   multiWindow:
     title: Multi-Window
     secondaryWindow:

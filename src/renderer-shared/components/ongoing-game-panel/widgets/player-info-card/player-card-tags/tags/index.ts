@@ -20,12 +20,14 @@ import {
 } from './basic'
 import { GREAT_PERFORMANCE_TAG } from './great-performance'
 import { MET_TAG } from './met'
+import { MLOL_TAG } from './mlol'
 import { SUSPICIOUS_FLASH_POSITION_TAG } from './suspicious-flash-position'
 import { TAGGED_TAG } from './tagged'
 
 export const PLAYER_CARD_TAGS: PlayerCardTagDefinition[] = [
   SELF_TAG,
   TAGGED_TAG,
+  MLOL_TAG,
   PREMADE_TEAM_TAG,
   HIGH_WIN_RATE_TAG,
   MET_TAG,

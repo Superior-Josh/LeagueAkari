@@ -1,5 +1,6 @@
 import { useStreamerModeMaskedText } from '@renderer-shared/composables/useStreamerModeMaskedText'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource/context'
+import { useMlolStore } from '@renderer-shared/shards/mlol/store'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 
@@ -17,6 +18,7 @@ export function usePlayerCardTagContext(puuid: string) {
   } = useOngoingGamePanel()
   const resources = useAkariResourceProvider()
   const { masked } = useStreamerModeMaskedText()
+  const mlolStore = useMlolStore()
 
   const analysis = computed(() => {
     if (!ongoingGame.value.analysis?.players[puuid]) {
@@ -58,6 +60,8 @@ export function usePlayerCardTagContext(puuid: string) {
     positionAssignment: ongoingGame.value.positionAssignments[puuid],
     spells: ongoingGame.value.spells[puuid],
     cachedGames: ongoingGame.value.cachedGames,
+    mlolProfile: mlolStore.profiles[puuid] ?? null,
+    mlolTagEnabled: mlolStore.settings.showPlayerCardTag,
     isStandaloneOngoingGameWindow: isStandaloneOngoingGameWindow.value,
     locale: resources.runtime.locale,
     t,

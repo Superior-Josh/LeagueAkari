@@ -221,6 +221,21 @@ ongoingGame:
         teammate: Ally
         opponent: Enemy
     privatePopover: This player has set their career profile to private, preventing others from viewing their profile, match history, and achievements. Additionally, they cannot be spectated.
+    mlol:
+      tagLabel: '{{gender}} · {{location}}'
+      tagLabelWithoutLocation: '{{gender}}'
+      gender:
+        male: Male
+        female: Female
+        unset: Unset
+        hidden: Gender Hidden
+        unknown: Unknown
+      popoverTitle: Companion App Profile
+      popoverGender: 'Gender: {{gender}}'
+      popoverLocation: 'IP Location: {{location}}'
+      popoverNickname: 'App Nickname: {{nickname}}'
+      popoverArea: 'Server: {{area}}'
+      popoverSource: Data from the League of Legends companion app player profile
     winningStreakPopover_one: Currently on a winning streak of {{count}} game. Great job!
     winningStreakPopover_other: Currently on a winning streak of {{count}} games. Great job!
     losingStreakPopover_one: Currently on a losing streak of {{count}} game.
