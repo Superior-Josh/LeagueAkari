@@ -12,6 +12,7 @@ const STATUS_LABEL_KEY: Record<Exclude<MlolPlayerProfileSnapshot['status'], 'ok'
   not_found: 'ongoingGame.playerCard.mlol.status.notFound',
   ambiguous: 'ongoingGame.playerCard.mlol.status.ambiguous',
   hidden: 'ongoingGame.playerCard.mlol.status.hidden',
+  rate_limited: 'ongoingGame.playerCard.mlol.status.rateLimited',
   error: 'ongoingGame.playerCard.mlol.status.error',
   auth_error: 'ongoingGame.playerCard.mlol.status.authError'
 }

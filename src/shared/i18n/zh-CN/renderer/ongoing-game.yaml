@@ -223,6 +223,7 @@ ongoingGame:
         notFound: 掌盟未找到
         ambiguous: 掌盟有歧义
         hidden: 掌盟隐藏
+        rateLimited: 掌盟限流，稍后重试...
         error: 掌盟查询失败
         authError: 掌盟未登录
     winningStreakPopover: 截止到现在，该玩家 {{count}} 连胜，很棒

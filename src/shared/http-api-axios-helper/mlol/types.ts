@@ -143,4 +143,12 @@ export class MlolApiError extends Error {
   get isHiddenError() {
     return this.result === 100
   }
+
+  /**
+   * 掌盟搜索被限流。此时接口的 result 仍为 0，只会带
+   * errMsg: "search limit" / msg: "操作太频繁，请稍后再试"
+   */
+  get isRateLimit() {
+    return /search limit|操作太频繁|稍后再试/i.test(this.message)
+  }
 }

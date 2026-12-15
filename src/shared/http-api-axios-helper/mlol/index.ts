@@ -31,12 +31,20 @@ const GET_WEB_TICKET_PATH = '/go/auth/get_web_ticket'
 
 function assertEnvelopeOk(env: MlolEnvelope, path: string) {
   const code = env.result ?? env.code
+  const message = String(env.msg ?? env.errMsg ?? env.err_msg ?? '')
+
+  // 搜索接口限流时 result 仍为 0、data 为空，只通过 errMsg / msg 提示
+  if (/search limit|操作太频繁|稍后再试/i.test(message)) {
+    throw new MlolApiError(
+      `掌盟搜索被限流（${path}: ${message || 'search limit'}）`,
+      undefined,
+      env
+    )
+  }
 
   if (code === 0 || code === undefined) {
     return
   }
-
-  const message = String(env.msg ?? env.errMsg ?? env.err_msg ?? '')
 
   if (code === 1001 || /登录态|userid empty/i.test(message)) {
     throw new MlolApiError(

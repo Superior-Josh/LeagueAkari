@@ -13,12 +13,23 @@ export const MLOL_PROFILE_CACHE_TTL_MS = 6 * 60 * 60 * 1000
 export const MLOL_NEGATIVE_CACHE_TTL_MS = 30 * 60 * 1000
 export const MLOL_ERROR_CACHE_TTL_MS = 60 * 1000
 export const MLOL_REQUEST_SPACING_MS = 300
+export const MLOL_SEARCH_MIN_INTERVAL_MS = 800
+export const MLOL_RATE_LIMIT_BACKOFF_BASE_MS = 30 * 1000
+export const MLOL_RATE_LIMIT_BACKOFF_MAX_MS = 5 * 60 * 1000
 export const MLOL_LOOKUP_CONCURRENCY = 2
-export const MLOL_LOOKUP_MAX_ATTEMPTS = 2
+export const MLOL_LOOKUP_MAX_ATTEMPTS = 8
 
 export interface MlolLookupTarget {
   puuid: string
   riotId: string
+}
+
+export interface MlolProfileLoaderOptions {
+  requestSpacingMs?: number
+  searchMinIntervalMs?: number
+  rateLimitBackoffBaseMs?: number
+  rateLimitBackoffMaxMs?: number
+  lookupMaxAttempts?: number
 }
 
 interface CachedProfile {
@@ -33,6 +44,10 @@ function sleep(ms: number) {
 /**
  * 掌盟玩家资料加载器：并发队列、请求间隔、按 Riot ID 缓存（含负面结果），
  * 把性别 / IP 属地快照写入 main state（key 为 puuid）。
+ *
+ * 掌盟搜索接口有频率限制：超限时返回 result=0 且 errMsg="search limit"。
+ * 搜索请求通过 `_searchWithGate` 串行并保持最小间隔；一旦被限流则全局冷却并指数退避重试，
+ * 限流期间状态为 rate_limited（界面显示「掌盟限流重试中...」），不会被误判为未找到。
  */
 export class MlolProfileLoader {
   private readonly _cache = new Map<string, CachedProfile>()
@@ -40,10 +55,19 @@ export class MlolProfileLoader {
   private readonly _queue: MlolLookupTarget[] = []
   private _activeWorkers = 0
 
+  private _searchSlot: Promise<void> = Promise.resolve()
+  private _lastSearchAt = 0
+  private _searchCooldownUntil = 0
+  private _rateLimitBackoffMs: number
+
   constructor(
     private readonly _context: MlolMainContext,
-    private readonly _account: MlolAccountController
-  ) {}
+    private readonly _account: MlolAccountController,
+    private readonly _options: MlolProfileLoaderOptions = {}
+  ) {
+    this._rateLimitBackoffMs =
+      this._options.rateLimitBackoffBaseMs ?? MLOL_RATE_LIMIT_BACKOFF_BASE_MS
+  }
 
   /**
    * 为当前对局玩家排队查询；命中缓存（含负面结果）的直接复用
@@ -113,21 +137,37 @@ export class MlolProfileLoader {
   }
 
   private async _lookup(target: MlolLookupTarget) {
-    await sleep(MLOL_REQUEST_SPACING_MS)
+    const spacingMs = this._options.requestSpacingMs ?? MLOL_REQUEST_SPACING_MS
+    const maxAttempts = this._options.lookupMaxAttempts ?? MLOL_LOOKUP_MAX_ATTEMPTS
+
+    await sleep(spacingMs)
 
     let snapshot: MlolPlayerProfileSnapshot | null = null
 
-    for (let attempt = 1; attempt <= MLOL_LOOKUP_MAX_ATTEMPTS; attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       snapshot = await this._attemptLookup(target)
 
-      if (snapshot.status !== 'error' || attempt >= MLOL_LOOKUP_MAX_ATTEMPTS) {
+      if (snapshot.status === 'rate_limited') {
+        this._writeSnapshot(snapshot)
+
+        if (attempt >= maxAttempts || !this._isActivePlayer(target.puuid)) {
+          break
+        }
+
+        this._context.logger.debug(
+          `掌盟搜索限流，等待冷却后重试（${target.riotId}，第 ${attempt + 1}/${maxAttempts} 次）`
+        )
+        continue
+      }
+
+      if (snapshot.status !== 'error' || attempt >= maxAttempts) {
         break
       }
 
       this._context.logger.debug(
         `掌盟资料查询重试（第 ${attempt + 1} 次）：${target.riotId}，原因：${snapshot.message ?? '未知'}`
       )
-      await sleep(MLOL_REQUEST_SPACING_MS)
+      await sleep(spacingMs)
     }
 
     const finalSnapshot = snapshot!
@@ -161,7 +201,7 @@ export class MlolProfileLoader {
     const operatorUuid = this._context.state.userId
 
     try {
-      const candidates = await this._account.api.searchPlayer(target.riotId, cookie)
+      const candidates = await this._searchWithGate(target.riotId, cookie)
 
       if (candidates.length === 0) {
         return {
@@ -199,6 +239,57 @@ export class MlolProfileLoader {
       }
 
       return snapshot
+    }
+  }
+
+  /**
+   * 搜索请求闸门：串行执行、保持最小间隔，被限流时按指数退避设置全局冷却
+   */
+  private async _searchWithGate(keyword: string, cookie: string) {
+    const minIntervalMs = this._options.searchMinIntervalMs ?? MLOL_SEARCH_MIN_INTERVAL_MS
+    const backoffBaseMs = this._options.rateLimitBackoffBaseMs ?? MLOL_RATE_LIMIT_BACKOFF_BASE_MS
+    const backoffMaxMs = this._options.rateLimitBackoffMaxMs ?? MLOL_RATE_LIMIT_BACKOFF_MAX_MS
+
+    const previous = this._searchSlot
+    let release!: () => void
+
+    this._searchSlot = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    await previous
+
+    try {
+      const waitUntil = Math.max(this._searchCooldownUntil, this._lastSearchAt + minIntervalMs)
+      const waitMs = waitUntil - Date.now()
+
+      if (waitMs > 0) {
+        await sleep(waitMs)
+      }
+
+      try {
+        const candidates = await this._account.api.searchPlayer(keyword, cookie)
+
+        this._rateLimitBackoffMs = backoffBaseMs
+
+        return candidates
+      } catch (error) {
+        if (error instanceof MlolApiError && error.isRateLimit) {
+          const delay = this._rateLimitBackoffMs
+
+          this._searchCooldownUntil = Math.max(this._searchCooldownUntil, Date.now() + delay)
+          this._rateLimitBackoffMs = Math.min(this._rateLimitBackoffMs * 2, backoffMaxMs)
+          this._context.logger.warn(
+            `掌盟搜索被限流，${Math.round(delay / 1000)} 秒后重试：${keyword}`
+          )
+        }
+
+        throw error
+      } finally {
+        this._lastSearchAt = Date.now()
+      }
+    } finally {
+      release()
     }
   }
 
@@ -261,7 +352,13 @@ export class MlolProfileLoader {
 
   private _toErrorSnapshot(target: MlolLookupTarget, error: unknown): MlolPlayerProfileSnapshot {
     if (error instanceof MlolApiError) {
-      const status = error.isAuthError ? 'auth_error' : error.isHiddenError ? 'hidden' : 'error'
+      const status = error.isAuthError
+        ? 'auth_error'
+        : error.isHiddenError
+          ? 'hidden'
+          : error.isRateLimit
+            ? 'rate_limited'
+            : 'error'
 
       return {
         ...target,

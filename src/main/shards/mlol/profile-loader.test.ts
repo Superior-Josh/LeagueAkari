@@ -1,11 +1,19 @@
-import type { MlolPlayerCandidate, MlolUserProfile } from '@shared/http-api-axios-helper/mlol'
+import {
+  MlolApiError,
+  type MlolPlayerCandidate,
+  type MlolUserProfile
+} from '@shared/http-api-axios-helper/mlol'
 import type { MlolPlayerLookupStatus } from '@shared/shards/mlol'
 import { makeAutoObservable, observableShallow, reaction, runInAction } from 'mobx'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { MlolAccountController } from './account-controller'
 import type { MlolMainContext } from './context'
-import { type MlolLookupTarget, MlolProfileLoader } from './profile-loader'
+import {
+  type MlolLookupTarget,
+  MlolProfileLoader,
+  type MlolProfileLoaderOptions
+} from './profile-loader'
 import { MlolState } from './state'
 
 interface FakeSummoner {
@@ -28,13 +36,27 @@ function createFakeOngoingGame(teams: Record<string, string[]>) {
   )
 }
 
+function createRateLimitError() {
+  return new MlolApiError(
+    '掌盟搜索被限流（/go/customize_search/search_type_keyword: 操作太频繁，请稍后再试）',
+    undefined,
+    { result: 0, errMsg: 'search limit', msg: '操作太频繁，请稍后再试' }
+  )
+}
+
 function createFakeAccount(
   resolve: (keyword: string) => MlolUserProfile | null,
-  options: { failSearchOnce?: boolean } = {}
+  options: { failSearchOnce?: boolean; rateLimitTimes?: number } = {}
 ) {
   let searchFailuresLeft = options.failSearchOnce ? 1 : 0
+  let rateLimitLeft = options.rateLimitTimes ?? 0
 
   const searchPlayer = vi.fn(async (keyword: string): Promise<MlolPlayerCandidate[]> => {
+    if (rateLimitLeft > 0) {
+      rateLimitLeft--
+      throw createRateLimitError()
+    }
+
     if (searchFailuresLeft > 0) {
       searchFailuresLeft--
       throw new Error('boom')
@@ -78,9 +100,17 @@ function createFakeAccount(
   return { account, searchPlayer, queryUserProfile }
 }
 
+const FAST_LOADER_OPTIONS: MlolProfileLoaderOptions = {
+  requestSpacingMs: 5,
+  searchMinIntervalMs: 5,
+  rateLimitBackoffBaseMs: 20,
+  rateLimitBackoffMaxMs: 60
+}
+
 function createLoader(
   ongoingGame: ReturnType<typeof createFakeOngoingGame>,
-  account: MlolAccountController
+  account: MlolAccountController,
+  options: MlolProfileLoaderOptions = {}
 ) {
   const state = new MlolState()
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
@@ -90,7 +120,7 @@ function createLoader(
     state
   } as unknown as MlolMainContext
 
-  const loader = new MlolProfileLoader(context, account)
+  const loader = new MlolProfileLoader(context, account, { ...FAST_LOADER_OPTIONS, ...options })
 
   // 模拟 MlolMain 的 reaction + _syncTargets
   const collect = (): MlolLookupTarget[] => {
@@ -156,6 +186,14 @@ async function waitForStatuses(
     }
 
     await sleep(20)
+  }
+}
+
+async function waitForCondition(predicate: () => boolean, timeoutMs = 3_000) {
+  const startedAt = Date.now()
+
+  while (!predicate() && Date.now() - startedAt < timeoutMs) {
+    await sleep(10)
   }
 }
 
@@ -289,6 +327,72 @@ describe('MlolProfileLoader', () => {
 
       expect(searchPlayer).toHaveBeenCalledTimes(2)
       expect(state.profiles['p-retry']?.status).toBe('ok')
+    } finally {
+      dispose()
+    }
+  }, 10_000)
+
+  it('marks a rate limited search as rate_limited and retries after cooldown until it succeeds', async () => {
+    const ongoingGame = createFakeOngoingGame({ 'TEAM-100': ['p-rl'] })
+
+    fillSummoners(ongoingGame, ['p-rl'], [RIOT_IDS[0]])
+
+    const { account, searchPlayer } = createFakeAccount(profileFor, { rateLimitTimes: 1 })
+    const { state, dispose } = createLoader(ongoingGame, account)
+
+    expect(state.profiles['p-rl']?.status).toBe('pending')
+
+    const seenStatuses: MlolPlayerLookupStatus[] = []
+    const originalSetProfile = state.setProfile.bind(state)
+    vi.spyOn(state, 'setProfile').mockImplementation((puuid, snapshot) => {
+      seenStatuses.push(snapshot.status)
+      originalSetProfile(puuid, snapshot)
+    })
+
+    try {
+      await waitForStatuses(state, ['p-rl'], ['ok'])
+
+      expect(searchPlayer).toHaveBeenCalledTimes(2)
+      expect(state.profiles['p-rl']?.status).toBe('ok')
+      expect(seenStatuses).toContain('rate_limited')
+      expect(seenStatuses).not.toContain('not_found')
+      expect(seenStatuses[seenStatuses.length - 1]).toBe('ok')
+    } finally {
+      dispose()
+    }
+  }, 10_000)
+
+  it('keeps rate_limited as the final status without caching it as not_found', async () => {
+    const ongoingGame = createFakeOngoingGame({ 'TEAM-100': ['p-rl-persist'] })
+
+    fillSummoners(ongoingGame, ['p-rl-persist'], [RIOT_IDS[0]])
+
+    const { account, searchPlayer } = createFakeAccount(profileFor, {
+      rateLimitTimes: Number.POSITIVE_INFINITY
+    })
+    const { state, logger, dispose, sync } = createLoader(ongoingGame, account, {
+      lookupMaxAttempts: 2
+    })
+
+    try {
+      await waitForCondition(
+        () =>
+          searchPlayer.mock.calls.length >= 2 &&
+          state.profiles['p-rl-persist']?.status === 'rate_limited'
+      )
+
+      expect(searchPlayer).toHaveBeenCalledTimes(2)
+      expect(state.profiles['p-rl-persist']?.status).toBe('rate_limited')
+      expect(
+        logger.warn.mock.calls.some(([message]) => String(message).includes('掌盟搜索被限流'))
+      ).toBe(true)
+
+      // 限流结果不进缓存，重新同步会再次尝试搜索
+      await sleep(30)
+      sync()
+      await waitForCondition(() => searchPlayer.mock.calls.length > 2, 2_000)
+
+      expect(searchPlayer.mock.calls.length).toBeGreaterThan(2)
     } finally {
       dispose()
     }

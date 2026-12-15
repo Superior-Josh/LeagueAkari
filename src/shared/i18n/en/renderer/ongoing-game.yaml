@@ -241,6 +241,7 @@ ongoingGame:
         notFound: Not found
         ambiguous: Ambiguous
         hidden: Hidden
+        rateLimited: Rate limited, retrying...
         error: Lookup failed
         authError: Not logged in
     winningStreakPopover_one: Currently on a winning streak of {{count}} game. Great job!
