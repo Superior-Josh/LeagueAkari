@@ -1,3 +1,5 @@
+import type { SharedGlobalShard } from '@shared/akari-shard'
+
 import type { AkariIpcMain } from '../ipc'
 import type { AkariLogger } from '../logger-factory'
 import type { MobxUtilsMain } from '../mobx-utils'
@@ -18,4 +20,5 @@ export interface MlolMainContext {
   settingService: SetterSettingService<MlolSettings>
   settings: MlolSettings
   state: MlolState
+  shared: SharedGlobalShard
 }

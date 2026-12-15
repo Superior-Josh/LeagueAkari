@@ -1,4 +1,4 @@
-import { IAkariShardInitDispose, Shard } from '@shared/akari-shard'
+import { IAkariShardInitDispose, Shard, SharedGlobalShard } from '@shared/akari-shard'
 import { riotId } from '@shared/utils/name'
 import { z } from 'zod'
 
@@ -13,11 +13,12 @@ import { MlolAccountController } from './account-controller'
 import { MLOL_MAIN_NAMESPACE, type MlolMainContext } from './context'
 import { MlolIpcHandlers } from './ipc-handlers'
 import { type MlolLookupTarget, MlolProfileLoader } from './profile-loader'
+import { MlolQqLoginWindowController } from './qq-login-window-controller'
 import { MlolSettings, MlolState } from './state'
 
 /**
  * 掌盟（掌上英雄联盟）玩家资料：为当前对局/选人中的 10 名玩家查询性别与 IP 属地，
- * 供玩家卡片标签展示。使用前需要在设置中登录掌盟账号（QQ 授权或粘贴 Cookie）。
+ * 供玩家卡片标签展示。使用前需要在设置中登录掌盟账号（内置窗口 QQ 扫码授权或粘贴 Cookie）。
  */
 @Shard(MlolMain.id)
 export class MlolMain implements IAkariShardInitDispose {
@@ -38,6 +39,7 @@ export class MlolMain implements IAkariShardInitDispose {
   private readonly _settingService: SetterSettingService<MlolSettings>
   private readonly _context: MlolMainContext
   private readonly _account: MlolAccountController
+  private readonly _qqLogin: MlolQqLoginWindowController
   private readonly _profiles: MlolProfileLoader
   private readonly _ipcHandlers: MlolIpcHandlers
 
@@ -47,7 +49,8 @@ export class MlolMain implements IAkariShardInitDispose {
     mobxUtils: MobxUtilsMain,
     network: NetworkMain,
     ongoingGame: OngoingGameMain,
-    settingFactory: SettingFactoryMain
+    settingFactory: SettingFactoryMain,
+    shared: SharedGlobalShard
   ) {
     this._logger = loggerFactory.create(MlolMain.id)
     this._settingService = settingFactory.register(
@@ -67,12 +70,16 @@ export class MlolMain implements IAkariShardInitDispose {
       ongoingGame,
       settingService: this._settingService,
       settings: this.settings,
-      state: this.state
+      state: this.state,
+      shared
     }
 
     this._account = new MlolAccountController(this._context)
+    this._qqLogin = new MlolQqLoginWindowController(this._context, this._account, () => {
+      this.reloadProfiles(true)
+    })
     this._profiles = new MlolProfileLoader(this._context, this._account)
-    this._ipcHandlers = new MlolIpcHandlers(this._context, this, this._account)
+    this._ipcHandlers = new MlolIpcHandlers(this._context, this, this._account, this._qqLogin)
   }
 
   async onInit() {
@@ -91,6 +98,10 @@ export class MlolMain implements IAkariShardInitDispose {
     this._account.load()
     this._watchOngoingGame()
     this._ipcHandlers.register()
+  }
+
+  async onDispose() {
+    this._qqLogin.close()
   }
 
   /**

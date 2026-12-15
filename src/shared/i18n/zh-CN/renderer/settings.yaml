@@ -290,15 +290,15 @@ settings:
       logout: 退出登录
       loggedOut: 已退出掌盟账号
     qqLogin:
-      title: QQ 授权登录
+      title: QQ 扫码登录
       open:
-        label: 打开 QQ 授权页
-        description: 在系统浏览器中打开 QQ 授权页面，使用手机 QQ 扫码确认授权。
-        button: 打开授权页
-        opened: 已打开 QQ 授权页，请完成扫码授权
+        label: 扫码登录（推荐）
+        description: 在应用内置窗口打开 QQ 授权页面，用手机 QQ 扫码确认后自动完成登录，无需复制粘贴回调链接。
+        button: 打开扫码窗口
+        opened: 已打开授权窗口，请用手机 QQ 扫码确认
       callback:
-        label: 粘贴回调链接
-        description: 授权完成后浏览器会跳转到 auth://tauth.qq.com/#access_token=... 的地址（可能提示“无法打开页面”），把地址栏里的完整链接粘贴到这里。
+        label: 手动粘贴回调链接（备用）
+        description: 如果内置窗口未自动完成登录，或你是在浏览器中打开的授权页，可把跳转后的完整链接粘贴到这里。
         placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
         button: 完成登录
         completed: 掌盟账号登录成功

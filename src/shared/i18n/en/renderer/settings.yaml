@@ -292,15 +292,15 @@ settings:
       logout: Log Out
       loggedOut: Logged out of the companion app account
     qqLogin:
-      title: QQ Authorization Login
+      title: QQ QR Code Login
       open:
-        label: Open QQ Authorization Page
-        description: Opens the QQ authorization page in your browser. Scan the QR code with mobile QQ to confirm.
-        button: Open Authorization Page
-        opened: QQ authorization page opened. Please complete the scan.
+        label: Scan to Log In (Recommended)
+        description: Opens the QQ authorization page in a built-in window. Scan with mobile QQ and the login completes automatically — no need to copy the callback URL.
+        button: Open Scan Window
+        opened: Authorization window opened. Please scan with mobile QQ.
       callback:
-        label: Paste Callback URL
-        description: After authorization, the browser redirects to an auth://tauth.qq.com/#access_token=... address (it may say the page cannot be opened). Paste the full URL here.
+        label: Paste Callback URL (Fallback)
+        description: If the built-in window did not complete the login, or you opened the authorization page in a browser, paste the full redirect URL here.
         placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
         button: Complete Login
         completed: Companion app account logged in
