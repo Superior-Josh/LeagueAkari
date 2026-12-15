@@ -5,7 +5,8 @@ export interface MlolSettingsData {
   showPlayerCardTag: boolean
 
   /**
-   * 进入选人或对局后，自动查询当前 10 名玩家的掌盟资料
+   * 进入选人或对局后，自动查询当前 10 名玩家的掌盟资料；
+   * 关闭时可在玩家卡片上手动触发单个玩家的查询
    */
   autoLookup: boolean
 }
@@ -13,7 +14,7 @@ export interface MlolSettingsData {
 export function createDefaultMlolSettings(): MlolSettingsData {
   return {
     showPlayerCardTag: true,
-    autoLookup: true
+    autoLookup: false
   }
 }
 

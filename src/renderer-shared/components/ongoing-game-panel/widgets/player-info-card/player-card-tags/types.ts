@@ -26,6 +26,7 @@ export interface PlayerCardTagContext {
   cachedGames: Record<number, LcuOrSgpGameSummary>
   mlolProfile: MlolPlayerProfileSnapshot | null
   mlolTagEnabled: boolean
+  lookupMlolProfile: (force?: boolean) => void
   isStandaloneOngoingGameWindow: boolean
   locale: string
   t: TFunction

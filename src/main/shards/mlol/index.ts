@@ -115,6 +115,19 @@ export class MlolMain implements IAkariShardInitDispose {
     this._syncTargets(force)
   }
 
+  /**
+   * 手动查询单个玩家的掌盟资料（自动查询关闭时由玩家卡片上的查询按钮触发）
+   */
+  lookupPlayer(puuid: string, force: boolean = false) {
+    const target = this._collectTargets().find((item) => item.puuid === puuid)
+
+    if (!target) {
+      return
+    }
+
+    this._profiles.schedule([target], { force })
+  }
+
   private _watchOngoingGame() {
     this._context.mobxUtils.reaction(
       () => this._currentTargetsKey(),

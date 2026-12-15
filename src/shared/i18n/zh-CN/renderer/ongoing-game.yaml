@@ -218,6 +218,7 @@ ongoingGame:
       popoverNickname: 掌盟昵称：{{nickname}}
       popoverArea: 大区：{{area}}
       popoverSource: 数据来自掌上英雄联盟玩家资料页
+      manualLookup: 掌盟查询
       status:
         pending: 掌盟查询中...
         notFound: 掌盟未找到
