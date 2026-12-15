@@ -3,12 +3,9 @@ import { app } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 
-export type MlolAccountMode = 'qq' | 'cookie'
-
 export interface MlolStoredAccount {
-  mode: MlolAccountMode
-  session?: MlolQqSession
-  cookie?: string
+  mode: 'qq'
+  session: MlolQqSession
   savedAt: number
 }
 
@@ -26,21 +23,17 @@ export class MlolSessionStore {
   read(): MlolStoredAccount | null {
     try {
       const raw = fs.readFileSync(this._filePath, 'utf8')
-      const parsed = JSON.parse(raw) as MlolStoredAccount
+      const parsed = JSON.parse(raw) as Partial<MlolStoredAccount>
 
-      if (!parsed || (parsed.mode !== 'qq' && parsed.mode !== 'cookie')) {
+      if (!parsed || typeof parsed !== 'object' || !parsed.session) {
         return null
       }
 
-      if (parsed.mode === 'qq' && !parsed.session) {
-        return null
+      return {
+        mode: 'qq',
+        session: parsed.session,
+        savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : Date.now()
       }
-
-      if (parsed.mode === 'cookie' && !parsed.cookie) {
-        return null
-      }
-
-      return parsed
     } catch {
       return null
     }

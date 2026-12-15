@@ -32,14 +32,6 @@ export class MlolIpcHandlers {
       return status
     })
 
-    ipc.onCall(MLOL_MAIN_NAMESPACE, 'setCookie', async (_, cookie: string) => {
-      const status = await this._account.setCookie(cookie)
-
-      this._main.reloadProfiles(true)
-
-      return status
-    })
-
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'logout', () => {
       this._qqLogin.close()
       this._account.logout()

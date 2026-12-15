@@ -4,6 +4,31 @@ import type { VNode } from 'vue'
 import type { PlayerCardTagContext, PlayerCardTagDefinition, PlayerCardTagPopover } from '../types'
 
 const TAG_CLASS = 'rounded-xs px-1 py-0.5 text-[11px] leading-[11px]'
+const OK_TAG_CLASS = 'bg-[#2c5f8a] text-white'
+const MUTED_TAG_CLASS = 'bg-white/10 text-white/55'
+
+const STATUS_LABEL_KEY: Record<Exclude<MlolPlayerProfileSnapshot['status'], 'ok'>, string> = {
+  pending: 'ongoingGame.playerCard.mlol.status.pending',
+  not_found: 'ongoingGame.playerCard.mlol.status.notFound',
+  ambiguous: 'ongoingGame.playerCard.mlol.status.ambiguous',
+  hidden: 'ongoingGame.playerCard.mlol.status.hidden',
+  error: 'ongoingGame.playerCard.mlol.status.error',
+  auth_error: 'ongoingGame.playerCard.mlol.status.authError'
+}
+
+function renderStatusPopover(
+  ctx: PlayerCardTagContext,
+  profile: MlolPlayerProfileSnapshot,
+  labelKey: string
+): VNode {
+  return (
+    <div class="max-w-60 text-xs leading-5">
+      <div class="font-bold">{ctx.t('ongoingGame.playerCard.mlol.popoverTitle')}</div>
+      <div>{ctx.t(labelKey)}</div>
+      {profile.message ? <div class="text-la-fg/60 mt-1">{profile.message}</div> : null}
+    </div>
+  )
+}
 
 function getGenderLabelKey(profile: MlolPlayerProfileSnapshot) {
   if (profile.genderHidden) {
@@ -61,8 +86,17 @@ export const MLOL_TAG: PlayerCardTagDefinition = {
   render: (ctx) => {
     const profile = ctx.mlolProfile
 
-    if (!ctx.mlolTagEnabled || !profile || profile.status !== 'ok') {
+    if (!ctx.mlolTagEnabled || !profile) {
       return null
+    }
+
+    if (profile.status !== 'ok') {
+      const labelKey = STATUS_LABEL_KEY[profile.status]
+
+      return {
+        label: <div class={[TAG_CLASS, MUTED_TAG_CLASS]}>{ctx.t(labelKey)}</div>,
+        popover: buildPopover(renderStatusPopover(ctx, profile, labelKey))
+      }
     }
 
     const genderText = getGenderText(ctx, profile)
@@ -72,7 +106,7 @@ export const MLOL_TAG: PlayerCardTagDefinition = {
       : ctx.t('ongoingGame.playerCard.mlol.tagLabelWithoutLocation', { gender: genderText })
 
     return {
-      label: <div class={[TAG_CLASS, 'bg-[#2c5f8a] text-white']}>{labelText}</div>,
+      label: <div class={[TAG_CLASS, OK_TAG_CLASS]}>{labelText}</div>,
       popover: buildPopover(renderMlolPopover(ctx, profile, genderText, location))
     }
   }

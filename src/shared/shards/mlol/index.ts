@@ -18,7 +18,7 @@ export function createDefaultMlolSettings(): MlolSettingsData {
 }
 
 export type MlolPlayerLookupStatus =
-  'ok' | 'not_found' | 'ambiguous' | 'hidden' | 'auth_error' | 'error'
+  'pending' | 'ok' | 'not_found' | 'ambiguous' | 'hidden' | 'auth_error' | 'error'
 
 export interface MlolPlayerProfileSnapshot {
   puuid: string
@@ -64,5 +64,5 @@ export interface MlolPlayerProfileSnapshot {
 export interface MlolAccountStatus {
   loggedIn: boolean
   userId: string
-  mode: 'qq' | 'cookie' | ''
+  mode: 'qq' | ''
 }

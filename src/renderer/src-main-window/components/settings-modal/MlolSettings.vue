@@ -76,38 +76,6 @@
         </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection setting-id="mlol.cookie-login" :title="t('settings.mlol.cookieLogin.title')">
-        <SettingsRow
-          setting-id="mlol.cookie-login.cookie"
-          :label="t('settings.mlol.cookieLogin.cookie.label')"
-          :label-description="t('settings.mlol.cookieLogin.cookie.description')"
-          :label-width="400"
-          control-full-line
-        >
-          <div class="flex w-full flex-col gap-2">
-            <NInput
-              v-model:value="cookieInput"
-              type="textarea"
-              size="small"
-              :autosize="{ minRows: 2, maxRows: 4 }"
-              :placeholder="t('settings.mlol.cookieLogin.cookie.placeholder')"
-            />
-            <div class="flex justify-end">
-              <NButton
-                size="small"
-                secondary
-                type="primary"
-                :disabled="!cookieInput.trim()"
-                :loading="savingCookie"
-                @click="handleSetCookie"
-              >
-                {{ t('settings.mlol.cookieLogin.cookie.button') }}
-              </NButton>
-            </div>
-          </div>
-        </SettingsRow>
-      </SettingsSection>
-
       <SettingsSection setting-id="mlol.display" :title="t('settings.mlol.display.title')">
         <SettingsRow
           setting-id="mlol.display.show-player-card-tag"
@@ -172,9 +140,7 @@ const mlolStore = useMlolStore()
 
 const startingQqLogin = ref(false)
 const completingLogin = ref(false)
-const savingCookie = ref(false)
 const callbackUrl = ref('')
-const cookieInput = ref('')
 
 const statusDescription = computed(() => {
   if (!mlolStore.loggedIn) {
@@ -220,26 +186,6 @@ const handleCompleteQqLogin = async () => {
     showError(error)
   } finally {
     completingLogin.value = false
-  }
-}
-
-const handleSetCookie = async () => {
-  const cookie = cookieInput.value.trim()
-
-  if (!cookie) {
-    return
-  }
-
-  savingCookie.value = true
-
-  try {
-    await mlol.setCookie(cookie)
-    cookieInput.value = ''
-    message.success(t('settings.mlol.cookieLogin.cookie.saved'))
-  } catch (error) {
-    showError(error)
-  } finally {
-    savingCookie.value = false
   }
 }
 

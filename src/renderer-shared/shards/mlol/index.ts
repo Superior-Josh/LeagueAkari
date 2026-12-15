@@ -48,10 +48,6 @@ export class MlolRenderer implements IAkariShardInitDispose {
     return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'completeQqLogin', callbackUrl)
   }
 
-  setCookie(cookie: string): Promise<MlolAccountStatus> {
-    return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'setCookie', cookie)
-  }
-
   logout() {
     return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'logout')
   }
