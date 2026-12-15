@@ -12,6 +12,7 @@ import { SetterSettingService } from '../setting-factory/setter-setting-service'
 import { MlolAccountController } from './account-controller'
 import { MLOL_MAIN_NAMESPACE, type MlolMainContext } from './context'
 import { MlolIpcHandlers } from './ipc-handlers'
+import { MlolProfileCacheStore } from './profile-cache-store'
 import { type MlolLookupTarget, MlolProfileLoader } from './profile-loader'
 import { MlolQqLoginWindowController } from './qq-login-window-controller'
 import { MlolSettings, MlolState } from './state'
@@ -78,7 +79,9 @@ export class MlolMain implements IAkariShardInitDispose {
     this._qqLogin = new MlolQqLoginWindowController(this._context, this._account, () => {
       this.reloadProfiles(true)
     })
-    this._profiles = new MlolProfileLoader(this._context, this._account)
+    this._profiles = new MlolProfileLoader(this._context, this._account, {
+      cachePersistence: new MlolProfileCacheStore()
+    })
     this._ipcHandlers = new MlolIpcHandlers(this._context, this, this._account, this._qqLogin)
   }
 
@@ -102,6 +105,7 @@ export class MlolMain implements IAkariShardInitDispose {
 
   async onDispose() {
     this._qqLogin.close()
+    this._profiles.flushPersistence()
   }
 
   /**
