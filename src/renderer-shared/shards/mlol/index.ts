@@ -56,6 +56,10 @@ export class MlolRenderer implements IAkariShardInitDispose {
     return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'reload')
   }
 
+  lookupPlayer(puuid: string, force: boolean = false) {
+    return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'lookupPlayer', puuid, force)
+  }
+
   setShowPlayerCardTag(value: boolean) {
     return this._settingUtils.set(MLOL_MAIN_NAMESPACE, 'showPlayerCardTag', value)
   }

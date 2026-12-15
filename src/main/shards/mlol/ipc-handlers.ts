@@ -40,5 +40,9 @@ export class MlolIpcHandlers {
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'reload', () => {
       this._main.reloadProfiles(true)
     })
+
+    ipc.onCall(MLOL_MAIN_NAMESPACE, 'lookupPlayer', (_, puuid: string, force?: boolean) => {
+      this._main.lookupPlayer(puuid, force ?? false)
+    })
   }
 }

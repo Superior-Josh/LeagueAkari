@@ -236,6 +236,7 @@ ongoingGame:
       popoverNickname: 'App Nickname: {{nickname}}'
       popoverArea: 'Server: {{area}}'
       popoverSource: Data from the League of Legends companion app player profile
+      manualLookup: App Lookup
       status:
         pending: Companion looking up...
         notFound: Not found

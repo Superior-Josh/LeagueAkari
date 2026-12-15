@@ -6,6 +6,8 @@ import type { PlayerCardTagContext, PlayerCardTagDefinition, PlayerCardTagPopove
 const TAG_CLASS = 'rounded-xs px-1 py-0.5 text-[11px] leading-[11px]'
 const OK_TAG_CLASS = 'bg-[#2c5f8a] text-white'
 const MUTED_TAG_CLASS = 'bg-white/10 text-white/55'
+const CLICKABLE_TAG_CLASS =
+  'm-0 inline-flex cursor-pointer appearance-none items-center rounded-xs border-0 bg-white/10 px-1 py-0.5 font-[inherit] text-[11px] leading-[11px] text-white/65 transition hover:bg-white/20 hover:text-white focus-visible:outline-1 focus-visible:outline-white/70'
 
 const STATUS_LABEL_KEY: Record<Exclude<MlolPlayerProfileSnapshot['status'], 'ok'>, string> = {
   pending: 'ongoingGame.playerCard.mlol.status.pending',
@@ -85,18 +87,54 @@ function buildPopover(content: VNode): PlayerCardTagPopover {
 export const MLOL_TAG: PlayerCardTagDefinition = {
   id: 'mlol-profile',
   render: (ctx) => {
+    if (!ctx.mlolTagEnabled) {
+      return null
+    }
+
     const profile = ctx.mlolProfile
 
-    if (!ctx.mlolTagEnabled || !profile) {
-      return null
+    if (!profile) {
+      return {
+        label: (
+          <button
+            type="button"
+            class={CLICKABLE_TAG_CLASS}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation()
+              ctx.lookupMlolProfile(false)
+            }}
+          >
+            {ctx.t('ongoingGame.playerCard.mlol.manualLookup')}
+          </button>
+        )
+      }
     }
 
     if (profile.status !== 'ok') {
       const labelKey = STATUS_LABEL_KEY[profile.status]
+      const popover = buildPopover(renderStatusPopover(ctx, profile, labelKey))
+
+      if (profile.status === 'pending') {
+        return {
+          label: <div class={[TAG_CLASS, MUTED_TAG_CLASS]}>{ctx.t(labelKey)}</div>,
+          popover
+        }
+      }
 
       return {
-        label: <div class={[TAG_CLASS, MUTED_TAG_CLASS]}>{ctx.t(labelKey)}</div>,
-        popover: buildPopover(renderStatusPopover(ctx, profile, labelKey))
+        label: (
+          <button
+            type="button"
+            class={CLICKABLE_TAG_CLASS}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation()
+              ctx.lookupMlolProfile(true)
+            }}
+          >
+            {ctx.t(labelKey)}
+          </button>
+        ),
+        popover
       }
     }
 

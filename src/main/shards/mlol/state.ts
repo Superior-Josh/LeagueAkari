@@ -3,7 +3,7 @@ import { makeAutoObservable, observableShallow } from 'mobx'
 
 export class MlolSettings implements MlolSettingsData {
   showPlayerCardTag = true
-  autoLookup = true
+  autoLookup = false
 
   constructor() {
     makeAutoObservable(this)
