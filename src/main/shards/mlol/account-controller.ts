@@ -2,8 +2,6 @@ import {
   MlolApiError,
   MlolHttpApiAxiosHelper,
   buildCookieFromSession,
-  getCookieValue,
-  normalizeCookieHeader,
   parseQqCallback
 } from '@shared/http-api-axios-helper/mlol'
 import type { MlolAccountStatus } from '@shared/shards/mlol'
@@ -30,7 +28,7 @@ export class MlolAccountController {
   }
 
   get mode(): MlolAccountStatus['mode'] {
-    return this._account?.mode ?? ''
+    return this._account ? 'qq' : ''
   }
 
   status(): MlolAccountStatus {
@@ -39,7 +37,7 @@ export class MlolAccountController {
     return {
       loggedIn: state.loggedIn,
       userId: state.userId,
-      mode: this._account?.mode ?? ''
+      mode: this._account ? 'qq' : ''
     }
   }
 
@@ -52,12 +50,7 @@ export class MlolAccountController {
       return
     }
 
-    if (this._account.mode === 'qq' && this._account.session) {
-      this._context.state.setAccount(true, this._account.session.userId)
-      return
-    }
-
-    this._context.state.setAccount(true, getCookieValue(this._account.cookie ?? '', 'userId') ?? '')
+    this._context.state.setAccount(true, this._account.session.userId)
   }
 
   /** 用 QQ 授权回调链接完成登录 */
@@ -73,35 +66,6 @@ export class MlolAccountController {
     this._store.write(this._account)
     this._context.state.setAccount(true, session.userId)
     this._context.logger.info(`掌盟账号登录成功（QQ 授权），userId=${session.userId}`)
-
-    return this.status()
-  }
-
-  /** 使用从掌盟 App 抓包得到的 Cookie 登录 */
-  async setCookie(rawCookie: string): Promise<MlolAccountStatus> {
-    const cookie = normalizeCookieHeader(rawCookie)
-
-    if (!getCookieValue(cookie, 'userId')) {
-      throw new MlolApiError('Cookie 缺少 userId 字段，不是有效的掌盟登录态')
-    }
-
-    const valid = await this._api.checkSession(cookie)
-
-    if (!valid) {
-      throw new MlolApiError('Cookie 已失效或未通过掌盟校验，请重新获取')
-    }
-
-    this._account = {
-      mode: 'cookie',
-      cookie,
-      savedAt: Date.now()
-    }
-    this._store.write(this._account)
-
-    const userId = getCookieValue(cookie, 'userId') ?? ''
-
-    this._context.state.setAccount(true, userId)
-    this._context.logger.info(`掌盟账号登录成功（Cookie），userId=${userId}`)
 
     return this.status()
   }
@@ -127,15 +91,7 @@ export class MlolAccountController {
       return ''
     }
 
-    if (account.mode === 'cookie') {
-      return account.cookie ?? ''
-    }
-
     const session = account.session
-
-    if (!session) {
-      return ''
-    }
 
     const now = Date.now()
     let changed = false
@@ -169,6 +125,17 @@ export class MlolAccountController {
       }
 
       this._context.logger.warn('掌盟票据续期失败', error)
+
+      // 续期失败后延后 60 秒再试，避免每次查询都重复触发失败的续期请求
+      if (session.ctRefreshAt && now >= session.ctRefreshAt) {
+        session.ctRefreshAt = now + 60_000
+        changed = true
+      }
+
+      if (session.wtRefreshAt && now >= session.wtRefreshAt) {
+        session.wtRefreshAt = now + 60_000
+        changed = true
+      }
     }
 
     if (changed) {

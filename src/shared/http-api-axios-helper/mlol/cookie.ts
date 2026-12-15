@@ -24,27 +24,3 @@ export function buildCookieFromSession(session: MlolQqSession): string {
 
   return parts.join('; ') + ';'
 }
-
-/** 把抓包拿到的 Cookie 字符串规范化（去掉 "Cookie:" 前缀和换行） */
-export function normalizeCookieHeader(raw: string): string {
-  return raw
-    .replace(/^\s*cookie\s*:\s*/i, '')
-    .replace(/[\r\n]+/g, ' ')
-    .trim()
-    .replace(/;?\s*$/, ';')
-}
-
-export function getCookieValue(cookie: string, key: string): string | null {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`))
-
-  if (!match) {
-    return null
-  }
-
-  try {
-    return decodeURIComponent(match[1])
-  } catch {
-    return match[1]
-  }
-}

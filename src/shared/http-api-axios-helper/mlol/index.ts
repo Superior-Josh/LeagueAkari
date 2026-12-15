@@ -28,7 +28,6 @@ const PROFILE_PATH = '/go/user_profile/query/user'
 const LOGIN_BY_QQ_PATH = '/go/auth/login_by_qq'
 const REFRESH_CLIENT_TICKET_PATH = '/go/auth/refresh_client_ticket'
 const GET_WEB_TICKET_PATH = '/go/auth/get_web_ticket'
-const GAME_LIST_PATH = '/go/account/getgamelist'
 
 function assertEnvelopeOk(env: MlolEnvelope, path: string) {
   const code = env.result ?? env.code
@@ -329,6 +328,8 @@ export function parseQqCallback(url: string): { accessToken: string; openid: str
   return { accessToken, openid }
 }
 
+export const MLOL_REQUEST_TIMEOUT_MS = 12_000
+
 export class MlolHttpApiAxiosHelper {
   static BASE_URL = MLOL_BASE_URL
 
@@ -339,16 +340,30 @@ export class MlolHttpApiAxiosHelper {
   }
 
   private async _request<T>(path: string, config: AxiosRequestConfig): Promise<MlolEnvelope<T>> {
+    let timer: ReturnType<typeof setTimeout> | undefined
+
     try {
-      const { data } = await this._http.request<MlolEnvelope<T>>({
-        ...config,
-        url: path,
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': MLOL_USER_AGENT,
-          ...config.headers
-        }
+      // 除 axios 自身的 timeout 外，再用 Promise.race 兜底：Electron 的 session.fetch
+      // 在个别情况下不会按 AbortSignal 中止请求，没有这层保护会卡住整个查询队列
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new MlolApiError(`掌盟请求超时（${path}，${MLOL_REQUEST_TIMEOUT_MS}ms）`)),
+          MLOL_REQUEST_TIMEOUT_MS
+        )
       })
+
+      const { data } = await Promise.race([
+        this._http.request<MlolEnvelope<T>>({
+          ...config,
+          url: path,
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': MLOL_USER_AGENT,
+            ...config.headers
+          }
+        }),
+        timeoutPromise
+      ])
       const env = data ?? {}
 
       assertEnvelopeOk(env, path)
@@ -372,6 +387,10 @@ export class MlolHttpApiAxiosHelper {
       }
 
       throw error
+    } finally {
+      if (timer) {
+        clearTimeout(timer)
+      }
     }
   }
 
@@ -429,25 +448,6 @@ export class MlolHttpApiAxiosHelper {
   }
 
   /** 用账号接口确认 Cookie 是否有效 */
-  async checkSession(cookie: string, options: MlolRequestOptions = {}) {
-    try {
-      await this._request(GAME_LIST_PATH, {
-        method: 'POST',
-        headers: { Cookie: cookie, 'Content-Type': 'application/json' },
-        data: {},
-        signal: options.signal
-      })
-
-      return true
-    } catch (error) {
-      if (error instanceof MlolApiError && error.isAuthError) {
-        return false
-      }
-
-      throw error
-    }
-  }
-
   /**
    * 用 QQ OAuth 的 openid + access_token 换取掌盟会话。
    *

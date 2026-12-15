@@ -236,6 +236,13 @@ ongoingGame:
       popoverNickname: 'App Nickname: {{nickname}}'
       popoverArea: 'Server: {{area}}'
       popoverSource: Data from the League of Legends companion app player profile
+      status:
+        pending: Companion looking up...
+        notFound: Not found
+        ambiguous: Ambiguous
+        hidden: Hidden
+        error: Lookup failed
+        authError: Not logged in
     winningStreakPopover_one: Currently on a winning streak of {{count}} game. Great job!
     winningStreakPopover_other: Currently on a winning streak of {{count}} games. Great job!
     losingStreakPopover_one: Currently on a losing streak of {{count}} game.

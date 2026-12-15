@@ -288,7 +288,7 @@ settings:
         loggedIn: Logged In
         loggedOut: Logged Out
         loggedInDescription: 'Current companion app user ID: {{userId}}. The session is stored locally on this device only.'
-        loggedOutDescription: Log in with either method below to look up players' gender and IP location for the current match.
+        loggedOutDescription: Scan the QQ QR code below to log in, then you can look up players' gender and IP location for the current match.
       logout: Log Out
       loggedOut: Logged out of the companion app account
     qqLogin:
@@ -304,14 +304,6 @@ settings:
         placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
         button: Complete Login
         completed: Companion app account logged in
-    cookieLogin:
-      title: Cookie Login (Fallback)
-      cookie:
-        label: Companion App Cookie
-        description: A Cookie string captured from the companion app (must include fields such as userId). Use this when QQ authorization is inconvenient.
-        placeholder: 'clientType=9; uin=o123456; appid=100543809; acctype=qc; openid=...; access_token=...; userId=...; accountType=5; tid=...;'
-        button: Save Cookie
-        saved: Cookie saved. Companion app account logged in.
     display:
       title: Player Card Display
       showPlayerCardTag:

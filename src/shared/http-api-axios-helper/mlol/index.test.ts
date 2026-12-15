@@ -6,9 +6,7 @@ import {
   MlolHttpApiAxiosHelper,
   buildCookieFromSession,
   buildQqAuthorizeUrl,
-  getCookieValue,
   md5Hex,
-  normalizeCookieHeader,
   parseLolIntent,
   parseProfileResponse,
   parseQqCallback,
@@ -181,14 +179,7 @@ describe('mlol helper parsing', () => {
     })
   })
 
-  test('cookie helpers normalize and read fields', () => {
-    const cookie = normalizeCookieHeader(
-      'Cookie: clientType=9; userId=u-1; openid=o; access_token=t; tid=wt;'
-    )
-
-    expect(cookie).toBe('clientType=9; userId=u-1; openid=o; access_token=t; tid=wt;')
-    expect(getCookieValue(cookie, 'userId')).toBe('u-1')
-
+  test('buildCookieFromSession includes session fields', () => {
     const header = buildCookieFromSession({
       openid: 'oid',
       accessToken: 'tok',

@@ -286,7 +286,7 @@ settings:
         loggedIn: 已登录
         loggedOut: 未登录
         loggedInDescription: '当前掌盟用户 ID：{{userId}}。登录态仅保存在本机，不会同步到其他设备。'
-        loggedOutDescription: 使用下方任一方式登录掌盟账号后，即可查询对局玩家的性别与 IP 属地。
+        loggedOutDescription: 使用下方 QQ 扫码登录后，即可查询对局玩家的性别与 IP 属地。
       logout: 退出登录
       loggedOut: 已退出掌盟账号
     qqLogin:
@@ -302,14 +302,6 @@ settings:
         placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
         button: 完成登录
         completed: 掌盟账号登录成功
-    cookieLogin:
-      title: 使用 Cookie 登录（备选）
-      cookie:
-        label: 掌盟 Cookie
-        description: 从掌盟 App 抓包得到的 Cookie 字符串（需包含 userId 等字段）。适用于 QQ 授权不便时。
-        placeholder: 'clientType=9; uin=o123456; appid=100543809; acctype=qc; openid=...; access_token=...; userId=...; accountType=5; tid=...;'
-        button: 保存 Cookie
-        saved: Cookie 保存成功，掌盟账号已登录
     display:
       title: 玩家卡片显示
       showPlayerCardTag:
