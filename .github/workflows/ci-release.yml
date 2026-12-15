@@ -61,17 +61,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macOS
-            os: macos-15
-            build_command: yarn build:mac
-            artifact_name: macos
-            release_asset_prefix: league-akari-mac-arm64
-            cache_path: |
-              ~/Library/Caches/electron
-              ~/Library/Caches/electron-builder
-            artifact_paths: |
-              dist/*.dmg
-              dist/*.zip
+          # Fork dev builds: Windows only. macOS hosted runners are not available
+          # to this fork and the queued job gets cancelled after 15 minutes.
           - name: Windows
             os: windows-2022
             build_command: yarn build:win
