@@ -18,7 +18,7 @@ export function createDefaultMlolSettings(): MlolSettingsData {
 }
 
 export type MlolPlayerLookupStatus =
-  'pending' | 'ok' | 'not_found' | 'ambiguous' | 'hidden' | 'auth_error' | 'error'
+  'pending' | 'ok' | 'not_found' | 'ambiguous' | 'hidden' | 'rate_limited' | 'auth_error' | 'error'
 
 export interface MlolPlayerProfileSnapshot {
   puuid: string

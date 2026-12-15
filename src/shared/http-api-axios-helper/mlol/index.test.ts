@@ -280,6 +280,21 @@ describe('mlol http helper requests', () => {
     expect(hiddenError.isHiddenError).toBe(true)
   })
 
+  test('maps a search limit response (result 0 with errMsg) to a rate limit error', async () => {
+    const { helper } = createHelper(() => ({
+      result: 0,
+      errMsg: 'search limit',
+      err_msg: 'search limit',
+      msg: '操作太频繁，请稍后再试'
+    }))
+
+    const error = await helper.searchPlayer('x', 'c').catch((err) => err)
+
+    expect(error).toBeInstanceOf(MlolApiError)
+    expect(error.isRateLimit).toBe(true)
+    expect(error.isAuthError).toBe(false)
+  })
+
   test('loginByQq sends a numeric appid and returns the session', async () => {
     const { helper, requests } = createHelper(() => ({
       result: 0,
