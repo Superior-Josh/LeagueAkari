@@ -2,13 +2,11 @@ import {
   MlolApiError,
   MlolHttpApiAxiosHelper,
   buildCookieFromSession,
-  buildQqAuthorizeUrl,
   getCookieValue,
   normalizeCookieHeader,
   parseQqCallback
 } from '@shared/http-api-axios-helper/mlol'
 import type { MlolAccountStatus } from '@shared/shards/mlol'
-import { shell } from 'electron'
 
 import type { MlolMainContext } from './context'
 import { MlolSessionStore, type MlolStoredAccount } from './session-store'
@@ -60,15 +58,6 @@ export class MlolAccountController {
     }
 
     this._context.state.setAccount(true, getCookieValue(this._account.cookie ?? '', 'userId') ?? '')
-  }
-
-  /** 生成 QQ 授权链接并在系统浏览器打开，返回链接供界面展示 */
-  startQqLogin(): string {
-    const url = buildQqAuthorizeUrl()
-
-    void shell.openExternal(url)
-
-    return url
   }
 
   /** 用 QQ 授权回调链接完成登录 */

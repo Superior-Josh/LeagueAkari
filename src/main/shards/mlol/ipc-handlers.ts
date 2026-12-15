@@ -3,12 +3,14 @@ import type { MlolAccountStatus } from '@shared/shards/mlol'
 import type { MlolAccountController } from './account-controller'
 import { MLOL_MAIN_NAMESPACE, type MlolMainContext } from './context'
 import type { MlolMain } from './index'
+import type { MlolQqLoginWindowController } from './qq-login-window-controller'
 
 export class MlolIpcHandlers {
   constructor(
     private readonly _context: MlolMainContext,
     private readonly _main: MlolMain,
-    private readonly _account: MlolAccountController
+    private readonly _account: MlolAccountController,
+    private readonly _qqLogin: MlolQqLoginWindowController
   ) {}
 
   register() {
@@ -19,7 +21,7 @@ export class MlolIpcHandlers {
     })
 
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'startQqLogin', () => {
-      return this._account.startQqLogin()
+      return this._qqLogin.open()
     })
 
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'completeQqLogin', async (_, callbackUrl: string) => {
@@ -39,6 +41,7 @@ export class MlolIpcHandlers {
     })
 
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'logout', () => {
+      this._qqLogin.close()
       this._account.logout()
     })
 
