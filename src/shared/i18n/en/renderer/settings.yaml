@@ -294,16 +294,10 @@ settings:
     qqLogin:
       title: QQ QR Code Login
       open:
-        label: Scan to Log In (Recommended)
-        description: Opens the QQ authorization page in a built-in window. Scan with mobile QQ and the login completes automatically — no need to copy the callback URL.
+        label: Scan to Log In
+        description: Opens the QQ authorization page in a built-in window. Scan with mobile QQ and the login completes automatically.
         button: Open Scan Window
         opened: Authorization window opened. Please scan with mobile QQ.
-      callback:
-        label: Paste Callback URL (Fallback)
-        description: If the built-in window did not complete the login, or you opened the authorization page in a browser, paste the full redirect URL here.
-        placeholder: 'https://imgcache.qq.com/open/connect/widget/mobile/login/proxy.htm?#&t=...#&openid=...&access_token=...'
-        button: Complete Login
-        completed: Companion app account logged in
     display:
       title: Player Card Display
       showPlayerCardTag:

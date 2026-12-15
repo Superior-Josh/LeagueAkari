@@ -24,14 +24,6 @@ export class MlolIpcHandlers {
       return this._qqLogin.open()
     })
 
-    ipc.onCall(MLOL_MAIN_NAMESPACE, 'completeQqLogin', async (_, callbackUrl: string) => {
-      const status = await this._account.completeQqLogin(callbackUrl)
-
-      this._main.reloadProfiles(true)
-
-      return status
-    })
-
     ipc.onCall(MLOL_MAIN_NAMESPACE, 'logout', () => {
       this._qqLogin.close()
       this._account.logout()

@@ -46,34 +46,6 @@
             {{ t('settings.mlol.qqLogin.open.button') }}
           </NButton>
         </SettingsRow>
-        <SettingsRow
-          setting-id="mlol.qq-login.callback"
-          :label="t('settings.mlol.qqLogin.callback.label')"
-          :label-description="t('settings.mlol.qqLogin.callback.description')"
-          :label-width="400"
-          control-full-line
-        >
-          <div class="flex w-full flex-col gap-2">
-            <NInput
-              v-model:value="callbackUrl"
-              type="textarea"
-              size="small"
-              :autosize="{ minRows: 2, maxRows: 4 }"
-              :placeholder="t('settings.mlol.qqLogin.callback.placeholder')"
-            />
-            <div class="flex justify-end">
-              <NButton
-                size="small"
-                type="primary"
-                :disabled="!callbackUrl.trim()"
-                :loading="completingLogin"
-                @click="handleCompleteQqLogin"
-              >
-                {{ t('settings.mlol.qqLogin.callback.button') }}
-              </NButton>
-            </div>
-          </div>
-        </SettingsRow>
       </SettingsSection>
 
       <SettingsSection setting-id="mlol.display" :title="t('settings.mlol.display.title')">
@@ -129,7 +101,7 @@ import { useInstance } from '@renderer-shared/shards'
 import { MlolRenderer } from '@renderer-shared/shards/mlol'
 import { useMlolStore } from '@renderer-shared/shards/mlol/store'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NFlex, NInput, NScrollbar, NSwitch, NTag, useMessage } from 'naive-ui'
+import { NButton, NFlex, NScrollbar, NSwitch, NTag, useMessage } from 'naive-ui'
 import { computed, ref } from 'vue'
 
 const { t } = useTranslation()
@@ -139,8 +111,6 @@ const mlol = useInstance(MlolRenderer)
 const mlolStore = useMlolStore()
 
 const startingQqLogin = ref(false)
-const completingLogin = ref(false)
-const callbackUrl = ref('')
 
 const statusDescription = computed(() => {
   if (!mlolStore.loggedIn) {
@@ -166,26 +136,6 @@ const handleStartQqLogin = async () => {
     showError(error)
   } finally {
     startingQqLogin.value = false
-  }
-}
-
-const handleCompleteQqLogin = async () => {
-  const url = callbackUrl.value.trim()
-
-  if (!url) {
-    return
-  }
-
-  completingLogin.value = true
-
-  try {
-    await mlol.completeQqLogin(url)
-    callbackUrl.value = ''
-    message.success(t('settings.mlol.qqLogin.callback.completed'))
-  } catch (error) {
-    showError(error)
-  } finally {
-    completingLogin.value = false
   }
 }
 

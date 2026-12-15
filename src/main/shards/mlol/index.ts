@@ -19,7 +19,7 @@ import { MlolSettings, MlolState } from './state'
 
 /**
  * 掌盟（掌上英雄联盟）玩家资料：为当前对局/选人中的 10 名玩家查询性别与 IP 属地，
- * 供玩家卡片标签展示。使用前需要在设置中登录掌盟账号（内置窗口 QQ 扫码授权或粘贴 Cookie）。
+ * 供玩家卡片标签展示。使用前需要在设置中登录掌盟账号（内置窗口 QQ 扫码授权）。
  */
 @Shard(MlolMain.id)
 export class MlolMain implements IAkariShardInitDispose {
