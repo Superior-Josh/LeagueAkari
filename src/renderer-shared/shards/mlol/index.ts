@@ -44,10 +44,6 @@ export class MlolRenderer implements IAkariShardInitDispose {
     return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'startQqLogin')
   }
 
-  completeQqLogin(callbackUrl: string): Promise<MlolAccountStatus> {
-    return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'completeQqLogin', callbackUrl)
-  }
-
   logout() {
     return this._context.ipc.call(MLOL_MAIN_NAMESPACE, 'logout')
   }
