@@ -14,11 +14,15 @@ export const MLOL_PROFILE_CACHE_TTL_MS = 6 * 60 * 60 * 1000
 export const MLOL_NEGATIVE_CACHE_TTL_MS = 30 * 60 * 1000
 export const MLOL_ERROR_CACHE_TTL_MS = 60 * 1000
 export const MLOL_REQUEST_SPACING_MS = 300
-export const MLOL_SEARCH_MIN_INTERVAL_MS = 800
+
+// 实测：掌盟搜索接口会惩罚突发请求（约 2 秒内 10 次会在第 3 次被限流，冷却约 1 小时），
+// 而 10 秒间隔串行搜索连续 11 次全部成功，因此搜索按 10 秒间隔串行
+export const MLOL_SEARCH_MIN_INTERVAL_MS = 10 * 1000
 export const MLOL_RATE_LIMIT_BACKOFF_BASE_MS = 30 * 1000
-export const MLOL_RATE_LIMIT_BACKOFF_MAX_MS = 5 * 60 * 1000
+export const MLOL_RATE_LIMIT_BACKOFF_MAX_MS = 10 * 60 * 1000
 export const MLOL_LOOKUP_CONCURRENCY = 2
-export const MLOL_LOOKUP_MAX_ATTEMPTS = 8
+// 退避上限下总等待约 75 分钟，覆盖实测的冷却时长
+export const MLOL_LOOKUP_MAX_ATTEMPTS = 12
 
 export interface MlolLookupTarget {
   puuid: string
