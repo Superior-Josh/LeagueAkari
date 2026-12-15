@@ -31,6 +31,17 @@ Administrator privileges are not required. On Windows, some native shortcuts, ov
 
 Most Riot-operated regions are supported. Tencent-operated servers are not supported.
 
+## Fork Additions: Companion App Player Card Tag
+
+This fork adds a player card tag showing each player's companion app (掌上英雄联盟 / 掌盟) gender and IP location (province) in the ongoing game panel, using your own QQ account logged in through QQ OAuth. It targets Tencent-operated (国服) Riot IDs such as `Nickname#12345`.
+
+- Configure it in **Settings → 掌盟 (Companion App)**. Login opens a built-in QQ scan window; no callback URL copy/paste is needed.
+- Automatic lookup is **off by default** because querying all 10 players triggers the companion app search rate limit (about one hour of `search limit`). Player cards show a clickable "掌盟查询" (App Lookup) chip to look up a single player on demand; failed statuses can be clicked to retry.
+- Searches are paced at 10-second intervals with a global cooldown and exponential backoff on rate limit, and results are cached on disk (`<userData>/mlol-profile-cache.json`).
+- Windows builds from the fork's `dev` branch are published as `ci-<sha>` prereleases on this fork's Releases page (`league-akari-win-x64.7z`).
+
+See [docs/mlol-player-card-tag.md](docs/mlol-player-card-tag.md) (Chinese) for usage, measured rate-limit behaviour, data-source/risk notes and the implementation layout.
+
 ## Feedback and Contributing
 
 Use [GitHub Issues](https://github.com/LeagueAkari/LeagueAkari/issues) to report bugs or suggest improvements. Please include enough detail to reproduce the problem when filing a bug report.

@@ -111,13 +111,13 @@ Everything is organized as **shards** — dependency-injected, lifecycle-managed
 
 ~30 shards, roughly grouped as:
 
-| Group              | Examples                                                                                                                                                                                |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Infrastructure     | `ipc`, `logger-factory`, `mobx-utils`, `setting-factory`, `storage`, `config-migrate`                                                                                                   |
-| Client connections | `league-client`, `league-client-ux`, `riot-client`, `game-client`, `client-installation`                                                                                                |
-| Windows & UI       | `window-manager`, `tray`, `keyboard-shortcuts`, `akari-protocol`                                                                                                                        |
-| Features           | `auto-champ-config`, `auto-select`, `auto-gameflow`, `auto-reply`, `in-game-send`, `ongoing-game`, `respawn-timer`, `saved-player`, `statistics`, `sgp`, `remote-config`, `self-update` |
-| Support/debug      | `app-common`, `extra-assets`, `renderer-debug`                                                                                                                                          |
+| Group              | Examples                                                                                                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Infrastructure     | `ipc`, `logger-factory`, `mobx-utils`, `setting-factory`, `storage`, `config-migrate`                                                                                                           |
+| Client connections | `league-client`, `league-client-ux`, `riot-client`, `game-client`, `client-installation`                                                                                                        |
+| Windows & UI       | `window-manager`, `tray`, `keyboard-shortcuts`, `akari-protocol`                                                                                                                                |
+| Features           | `auto-champ-config`, `auto-select`, `auto-gameflow`, `auto-reply`, `in-game-send`, `mlol`, `ongoing-game`, `respawn-timer`, `saved-player`, `statistics`, `sgp`, `remote-config`, `self-update` |
+| Support/debug      | `app-common`, `extra-assets`, `renderer-debug`                                                                                                                                                  |
 
 ### Renderer Shards (`src/renderer-shared/shards/`)
 
@@ -145,16 +145,16 @@ manager. The main window uses Vue Router; the smaller windows usually compose th
 
 ## Shared Code (`src/shared/`)
 
-| Directory                | Contents                                                     |
-| ------------------------ | ------------------------------------------------------------ |
-| `akari-shard/`           | Shard framework (manager, decorators, interfaces)            |
-| `types/`                 | TypeScript types for LCU, Riot, OP.GG, SGP, IPC, etc.        |
-| `http-api-axios-helper/` | Axios-based API clients (LCU, Riot, OP.GG, SGP, game client) |
-| `data-adapter/`          | Transforms raw API responses into app models                 |
-| `data-sources/`          | External data providers (Fandom wiki, GTIMG CDN)             |
-| `schemas/`               | Zod validation schemas                                       |
-| `i18n/`                  | `en/` and `zh-CN/` translation YAML files                    |
-| `utils/`                 | General-purpose helpers                                      |
+| Directory                | Contents                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `akari-shard/`           | Shard framework (manager, decorators, interfaces)                                  |
+| `types/`                 | TypeScript types for LCU, Riot, OP.GG, SGP, IPC, etc.                              |
+| `http-api-axios-helper/` | Axios-based API clients (LCU, Riot, OP.GG, SGP, game client, companion app / mlol) |
+| `data-adapter/`          | Transforms raw API responses into app models                                       |
+| `data-sources/`          | External data providers (Fandom wiki, GTIMG CDN)                                   |
+| `schemas/`               | Zod validation schemas                                                             |
+| `i18n/`                  | `en/` and `zh-CN/` translation YAML files                                          |
+| `utils/`                 | General-purpose helpers                                                            |
 
 ---
 
