@@ -64,9 +64,12 @@
         <SettingsRow
           setting-id="mlol.display.auto-lookup"
           :label="t('settings.mlol.display.autoLookup.label')"
-          :label-description="t('settings.mlol.display.autoLookup.description')"
           :label-width="400"
         >
+          <template #labelDescription>
+            <div>{{ t('settings.mlol.display.autoLookup.description') }}</div>
+            <div>{{ t('settings.mlol.display.autoLookup.warning') }}</div>
+          </template>
           <NSwitch
             size="small"
             :value="mlolStore.settings.autoLookup"
