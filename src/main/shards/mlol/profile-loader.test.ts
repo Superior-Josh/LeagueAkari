@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { MlolAccountController } from './account-controller'
 import type { MlolMainContext } from './context'
+import type { MlolPersistedCacheEntry, MlolProfileCacheStore } from './profile-cache-store'
 import {
   type MlolLookupTarget,
   MlolProfileLoader,
@@ -329,6 +330,59 @@ describe('MlolProfileLoader', () => {
       expect(state.profiles['p-retry']?.status).toBe('ok')
     } finally {
       dispose()
+    }
+  }, 10_000)
+
+  it('reuses persisted cache entries across loader instances without searching again', async () => {
+    const persisted = new Map<string, MlolPersistedCacheEntry>()
+    const cacheStore = {
+      load: vi.fn(() => new Map(persisted)),
+      save: vi.fn((entries: Map<string, MlolPersistedCacheEntry>) => {
+        persisted.clear()
+        for (const [key, entry] of entries) {
+          persisted.set(key, entry)
+        }
+      })
+    } as unknown as MlolProfileCacheStore
+
+    const firstGame = createFakeOngoingGame({ 'TEAM-100': ['p-cache'] })
+    fillSummoners(firstGame, ['p-cache'], [RIOT_IDS[0]])
+
+    const firstAccount = createFakeAccount(profileFor)
+    const firstLoader = createLoader(firstGame, firstAccount.account, {
+      cachePersistence: cacheStore
+    })
+
+    try {
+      await waitForStatuses(firstLoader.state, ['p-cache'], ['ok'])
+      firstLoader.loader.flushPersistence()
+
+      expect(cacheStore.save).toHaveBeenCalled()
+      expect(persisted.size).toBe(1)
+    } finally {
+      firstLoader.dispose()
+    }
+
+    // 新的 loader 实例（模拟应用重启）应直接命中持久化缓存
+    const secondGame = createFakeOngoingGame({ 'TEAM-100': ['p-cache'] })
+    fillSummoners(secondGame, ['p-cache'], [RIOT_IDS[0]])
+
+    const secondAccount = createFakeAccount(profileFor)
+    const secondLoader = createLoader(secondGame, secondAccount.account, {
+      cachePersistence: cacheStore
+    })
+
+    try {
+      await waitForStatuses(secondLoader.state, ['p-cache'], ['ok'])
+
+      expect(secondAccount.searchPlayer).not.toHaveBeenCalled()
+      expect(secondLoader.state.profiles['p-cache']).toMatchObject({
+        status: 'ok',
+        ipLocation: '广东',
+        gender: 1
+      })
+    } finally {
+      secondLoader.dispose()
     }
   }, 10_000)
 

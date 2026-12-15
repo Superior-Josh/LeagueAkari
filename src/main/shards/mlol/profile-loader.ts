@@ -8,6 +8,7 @@ import type { MlolPlayerProfileSnapshot } from '@shared/shards/mlol'
 
 import type { MlolAccountController } from './account-controller'
 import type { MlolMainContext } from './context'
+import type { MlolPersistedCacheEntry, MlolProfileCacheStore } from './profile-cache-store'
 
 export const MLOL_PROFILE_CACHE_TTL_MS = 6 * 60 * 60 * 1000
 export const MLOL_NEGATIVE_CACHE_TTL_MS = 30 * 60 * 1000
@@ -30,11 +31,7 @@ export interface MlolProfileLoaderOptions {
   rateLimitBackoffBaseMs?: number
   rateLimitBackoffMaxMs?: number
   lookupMaxAttempts?: number
-}
-
-interface CachedProfile {
-  profile: MlolPlayerProfileSnapshot
-  expiresAt: number
+  cachePersistence?: MlolProfileCacheStore
 }
 
 function sleep(ms: number) {
@@ -42,7 +39,7 @@ function sleep(ms: number) {
 }
 
 /**
- * 掌盟玩家资料加载器：并发队列、请求间隔、按 Riot ID 缓存（含负面结果），
+ * 掌盟玩家资料加载器：并发队列、请求间隔、按 Riot ID 缓存（含负面结果，可选磁盘持久化），
  * 把性别 / IP 属地快照写入 main state（key 为 puuid）。
  *
  * 掌盟搜索接口有频率限制：超限时返回 result=0 且 errMsg="search limit"。
@@ -50,7 +47,7 @@ function sleep(ms: number) {
  * 限流期间状态为 rate_limited（界面显示「掌盟限流重试中...」），不会被误判为未找到。
  */
 export class MlolProfileLoader {
-  private readonly _cache = new Map<string, CachedProfile>()
+  private readonly _cache = new Map<string, MlolPersistedCacheEntry>()
   private readonly _pendingPuuids = new Set<string>()
   private readonly _queue: MlolLookupTarget[] = []
   private _activeWorkers = 0
@@ -59,6 +56,7 @@ export class MlolProfileLoader {
   private _lastSearchAt = 0
   private _searchCooldownUntil = 0
   private _rateLimitBackoffMs: number
+  private _persistTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(
     private readonly _context: MlolMainContext,
@@ -67,6 +65,26 @@ export class MlolProfileLoader {
   ) {
     this._rateLimitBackoffMs =
       this._options.rateLimitBackoffBaseMs ?? MLOL_RATE_LIMIT_BACKOFF_BASE_MS
+
+    const persisted = this._options.cachePersistence?.load()
+
+    if (persisted) {
+      for (const [key, entry] of persisted) {
+        this._cache.set(key, entry)
+      }
+    }
+  }
+
+  /**
+   * 立即把缓存写入磁盘（应用退出时也会调用）
+   */
+  flushPersistence() {
+    if (this._persistTimer) {
+      clearTimeout(this._persistTimer)
+      this._persistTimer = null
+    }
+
+    this._options.cachePersistence?.save(this._cache)
   }
 
   /**
@@ -314,6 +332,17 @@ export class MlolProfileLoader {
     }
 
     this._cache.set(key, { profile: snapshot, expiresAt: Date.now() + ttl })
+    this._schedulePersist()
+  }
+
+  private _schedulePersist() {
+    if (!this._options.cachePersistence || this._persistTimer) {
+      return
+    }
+
+    this._persistTimer = setTimeout(() => {
+      this.flushPersistence()
+    }, 1_000)
   }
 
   private _isActivePlayer(puuid: string) {
