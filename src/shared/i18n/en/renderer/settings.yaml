@@ -295,7 +295,7 @@ settings:
       title: QQ QR Code Login
       open:
         label: Scan to Log In
-        description: Opens the QQ authorization page in a built-in window. Scan with mobile QQ and the login completes automatically.
+        description: "Opens the QQ authorization page in a built-in window. Scan with mobile QQ and the login completes automatically. Note: the companion app allows only one online device per account, so logging in here signs the mobile app out, and logging in on mobile invalidates this app's session. Use a secondary QQ account or stay logged in on one device only."
         button: Open Scan Window
         opened: Authorization window opened. Please scan with mobile QQ.
     display:
