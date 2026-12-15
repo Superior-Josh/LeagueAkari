@@ -305,7 +305,7 @@ settings:
         description: Show the companion app gender and IP location on player cards in the ongoing game panel
       autoLookup:
         label: Automatic Lookup
-        description: Automatically look up the companion app profiles of the 10 players when entering champion select or a game. When disabled, click "App Lookup" on a player card to look up that player manually. Not recommended: enabling this triggers the companion app player search rate limit (about 1 hour)
+        description: 'Automatically look up the companion app profiles of the 10 players when entering champion select or a game. When disabled, click "App Lookup" on a player card to look up that player manually. Not recommended: enabling this triggers the companion app player search rate limit (about 1 hour)'
       reload:
         label: Reload
         description: Clear the cache and look up the companion app profiles of the current players again
