@@ -472,7 +472,7 @@ export class MlolHttpApiAxiosHelper {
         clienttype: 9,
         mappid: 10011,
         mcode: params.mcode ?? '',
-        config_params: { client_dev_name: params.deviceModel ?? 'PJD110', lang_type: 0 },
+        config_params: { client_dev_name: params.deviceModel ?? 'LeagueAkari', lang_type: 0 },
         login_info: {
           appid: Number(MLOL_QQ_APP_ID),
           openid: params.openid,
