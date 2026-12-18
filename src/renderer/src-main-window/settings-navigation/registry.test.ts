@@ -19,6 +19,29 @@ import { createSettingsNavigationPath, getSettingsNavigationTarget } from './reg
 const targetIds = mainWindowTargets.flatMap((group) => group.targets.map((target) => target.id))
 
 describe('Settings navigation registry', () => {
+  test('exposes the companion app settings in the settings search', () => {
+    const searchable = getSearchableNavigationTargets(false)
+    const autoLookup = searchable.find(
+      ({ address }) => address.targetId === 'mlol.display.auto-lookup'
+    )
+
+    expect(autoLookup).toBeDefined()
+    expect(autoLookup?.groupKeys).toEqual(['settings.mlol.title', 'settings.mlol.display.title'])
+    expect(autoLookup?.keywordKeys).toEqual(['settings.mlol.display.autoLookup.warning'])
+
+    const target = getSettingsNavigationTarget('mlol.display.auto-lookup')!
+    expect(createSettingsNavigationPath(target)).toEqual([
+      {
+        key: SETTINGS_MODAL_NAVIGATION_STEP_KEY,
+        payload: 'mlol'
+      },
+      {
+        key: createSettingsNavigationTargetStepKey(target.id)
+      }
+    ])
+    expect(searchable.some(({ address }) => address.targetId === 'mlol.account')).toBe(false)
+  })
+
   test('keeps every target id unique and resolvable', () => {
     expect(new Set(targetIds).size).toBe(targetIds.length)
 

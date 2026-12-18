@@ -260,6 +260,61 @@ export const mainWindowTargets = [
     ]
   },
   {
+    groupKeys: ['settings.mlol.title', 'settings.mlol.account.title'],
+    targets: [
+      {
+        id: 'mlol.account',
+        labelKey: 'settings.mlol.account.title',
+        searchable: false
+      },
+      {
+        id: 'mlol.account.status',
+        labelKey: 'settings.mlol.account.status.label'
+      }
+    ]
+  },
+  {
+    groupKeys: ['settings.mlol.title', 'settings.mlol.qqLogin.title'],
+    targets: [
+      {
+        id: 'mlol.qq-login',
+        labelKey: 'settings.mlol.qqLogin.title',
+        searchable: false
+      },
+      {
+        id: 'mlol.qq-login.open',
+        labelKey: 'settings.mlol.qqLogin.open.label',
+        descriptionKey: 'settings.mlol.qqLogin.open.description'
+      }
+    ]
+  },
+  {
+    groupKeys: ['settings.mlol.title', 'settings.mlol.display.title'],
+    targets: [
+      {
+        id: 'mlol.display',
+        labelKey: 'settings.mlol.display.title',
+        searchable: false
+      },
+      {
+        id: 'mlol.display.show-player-card-tag',
+        labelKey: 'settings.mlol.display.showPlayerCardTag.label',
+        descriptionKey: 'settings.mlol.display.showPlayerCardTag.description'
+      },
+      {
+        id: 'mlol.display.auto-lookup',
+        labelKey: 'settings.mlol.display.autoLookup.label',
+        descriptionKey: 'settings.mlol.display.autoLookup.description',
+        keywordKeys: ['settings.mlol.display.autoLookup.warning']
+      },
+      {
+        id: 'mlol.display.reload',
+        labelKey: 'settings.mlol.display.reload.label',
+        descriptionKey: 'settings.mlol.display.reload.description'
+      }
+    ]
+  },
+  {
     groupKeys: ['settings.multiWindow.title', 'settings.multiWindow.secondaryWindow.title'],
     targets: [
       {
